@@ -3,6 +3,7 @@ package com.sky.mapper;
 import com.sky.entity.DishFlavor;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -20,4 +21,13 @@ public interface DishFlavorsMapper {
      * @param dishIds
      */
     void deleteByDishIds(List<Long> dishIds);
+
+    /**
+     * 根据菜品id查询口味数据
+     * @param id
+     * @return
+     */
+    @Select("SELECT * FROM dish_flavor WHERE dish_id = #{id}")
+    List<DishFlavor> selectByDishId(Long id);
+
 }

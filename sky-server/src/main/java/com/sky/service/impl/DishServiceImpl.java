@@ -102,5 +102,45 @@ public class DishServiceImpl implements DishService {
         //根据菜品id批量删除菜品口味
         dishFlavorsMapper.deleteByDishIds(ids);
 
+
+    }
+
+    /**
+     * 根据id查询菜品
+     * @param id
+     * @return
+     */
+    public DishVO getByIdWithFlavors(Long id) {
+        //根据id查询菜品
+        Dish dish = dishMapper.getById(id);
+        //根据id查询菜品口味
+        List<DishFlavor> flavors = dishFlavorsMapper.selectByDishId(id);
+        //封装数据
+        DishVO dishVO = new DishVO();
+        BeanUtils.copyProperties(dish, dishVO);
+        dishVO.setFlavors(flavors);
+        return dishVO;
+    }
+
+    /**
+     * 根据id更新菜品
+     * @param dishDTO
+     */
+    @Transactional
+    public void updateWithFlavor(DishDTO dishDTO) {
+        Dish dish = new Dish();
+        BeanUtils.copyProperties(dishDTO, dish);
+        //根据id修改菜品信息
+        dishMapper.update(dish);
+        //删除当前菜品口味
+        Long dishId = dishDTO.getId();
+        dishFlavorsMapper.deleteByDishIds(List.of(dishId));
+        //添加口味
+        List<DishFlavor> flavors = dishDTO.getFlavors();
+        if (flavors != null && flavors.size() > 0) {
+            flavors.forEach(dishFlavor -> dishFlavor.setDishId(dishId));
+            dishFlavorsMapper.insertBatch(flavors);
+        }
+
     }
 }
