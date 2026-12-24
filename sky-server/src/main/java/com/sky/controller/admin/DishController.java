@@ -2,20 +2,19 @@ package com.sky.controller.admin;
 
 import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
-import com.sky.mapper.DishMapper;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.DishService;
 import com.sky.vo.DishVO;
 import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/admin/dish")
@@ -25,7 +24,7 @@ public class DishController {
     @Autowired
     private DishService dishService;
     @Autowired
-    private DishMapper dishMapper;
+    private RedisTemplate redisTemplate;
 
     /**
      * 新增菜品并保存菜品口味
@@ -37,6 +36,10 @@ public class DishController {
     public Result save(@RequestBody DishDTO dishDTO) {
         log.info("菜品信息：{}", dishDTO);
         dishService.saveWithFlavor(dishDTO);
+
+        //可以很容易得到分类id
+        String key = "dish_" + dishDTO.getCategoryId();
+        cleanCache(key);
         return Result.success();
     }
 
@@ -55,15 +58,17 @@ public class DishController {
     }
 
     /**
-     * 删除菜品
+     *批量删除菜品
      *
      * @param ids
      * @return
      */
     @DeleteMapping
-    @ApiOperation("删除菜品")
+    @ApiOperation("批量删除菜品")
     public Result delete(@RequestParam List<Long> ids) {
+        log.info("批量删除菜品：{}", ids);
         dishService.deleteBatch(ids);
+        cleanCache("dish_*");
         return Result.success();
     }
 
@@ -85,7 +90,32 @@ public class DishController {
     public Result update(@RequestBody DishDTO dishDTO){
         log.info("修改菜品：{}", dishDTO);
         dishService.updateWithFlavor(dishDTO);
+        cleanCache("dish_*");
         return Result.success();
     }
 
+    /**
+     * 菜品起售、停售
+     * @param status
+     * @param id
+     */
+    @PostMapping("/status/{status}")
+    @ApiOperation("菜品起售、停售")
+    public Result startOrStop(@PathVariable Integer status, Long id) {
+        log.info("菜品起售/停售，status：{}，id：{}", status, id);
+        dishService.startOrStop(status, id);
+        cleanCache("dish_*");
+        return Result.success();
+    }
+
+    /**
+     * 清理缓存
+     * @param pattern
+     */
+    private void cleanCache(String pattern) {
+        //根据模式匹配keys
+        Set keys = redisTemplate.keys(pattern);
+        //删除匹配到的keys
+        redisTemplate.delete(keys);
+    }
 }

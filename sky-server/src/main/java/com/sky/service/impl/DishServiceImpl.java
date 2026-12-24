@@ -3,6 +3,7 @@ package com.sky.service.impl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
+import com.sky.constant.StatusConstant;
 import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Dish;
@@ -71,39 +72,29 @@ public class DishServiceImpl implements DishService {
     }
 
     /**
-     * 根据id删除菜品
+     * 根据id批量删除菜品
      * @param ids
      */
     @Transactional
     public void deleteBatch(List<Long> ids) {
-        //判断当前菜品能否直接删除--是否是起售的菜品？
-        //得到Dish对象获得状态
+        //判断当前菜品能否直接删除--是否是起售中的菜品？起售中的菜品不能删除
         for (Long id : ids) {
-            Dish dish =dishMapper.getById(id);
-            if(dish.getStatus() == 0){
+            Dish dish = dishMapper.getById(id);
+            if (dish.getStatus() == StatusConstant.ENABLE) {
                 throw new DeletionNotAllowedException(MessageConstant.DISH_ON_SALE);
-        }
-        //判断当前菜品是否能直接删除--是否跟套餐有关联？
-        //查询套餐菜品的中间表中是否包含当前菜品
-            List<Long> setmealIds = setmealDishMapper.getSetmealIdsByDishIds(ids);
-            if(setmealIds != null && setmealIds.size() > 0){
-                throw new DeletionNotAllowedException(MessageConstant.DISH_BE_RELATED_BY_SETMEAL);
             }
         }
 
-         /*   //删除菜品
-        for (Long id : ids) {
-            dishMapper.deleteById(id);
-            //删除菜品口味
-            dishFlavorsMapper.deleteByDishId(id);
-        }*/
+        //判断当前菜品能否直接删除--是否跟套餐有关联？关联了套餐的菜品不能删除
+        List<Long> setmealIds = setmealDishMapper.getSetmealIdsByDishIds(ids);
+        if (setmealIds != null && setmealIds.size() > 0) {
+            throw new DeletionNotAllowedException(MessageConstant.DISH_BE_RELATED_BY_SETMEAL);
+        }
 
         //根据菜品id批量删除菜品
         dishMapper.deleteBatch(ids);
         //根据菜品id批量删除菜品口味
         dishFlavorsMapper.deleteByDishIds(ids);
-
-
     }
 
     /**
@@ -167,5 +158,18 @@ public class DishServiceImpl implements DishService {
         }
 
         return dishVOList;
+    }
+
+    /**
+     * 菜品起售、停售
+     * @param status
+     * @param id
+     */
+    public void startOrStop(Integer status, Long id) {
+        Dish dish = Dish.builder()
+                .id(id)
+                .status(status)
+                .build();
+        dishMapper.update(dish);
     }
 }
