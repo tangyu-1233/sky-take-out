@@ -34,4 +34,11 @@ public class ShoppingCartController {
     public Result<List<ShoppingCart>> showShoppingCart(){
         return Result.success(shoppingCartService.showShoppingCart());
     }
+
+    @DeleteMapping("/clean")
+    @ApiOperation("/清空购物车")
+    public Result clean(){
+        shoppingCartService.cleanShoppingCart();
+        return Result.success();
+    }
 }
