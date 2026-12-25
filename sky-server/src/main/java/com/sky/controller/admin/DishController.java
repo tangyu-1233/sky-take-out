@@ -58,7 +58,7 @@ public class DishController {
     }
 
     /**
-     *批量删除菜品
+     * 批量删除菜品
      *
      * @param ids
      * @return
@@ -74,12 +74,13 @@ public class DishController {
 
     /**
      * 根据id查询菜品
+     *
      * @param id
      * @return
      */
     @GetMapping("/{id}")
     @ApiOperation("根据id查询菜品")
-    public Result<DishVO> getById(@PathVariable Long id){
+    public Result<DishVO> getById(@PathVariable Long id) {
         log.info("根据id查询菜品：{}", id);
         DishVO dishVO = dishService.getByIdWithFlavors(id);
         return Result.success(dishVO);
@@ -87,7 +88,7 @@ public class DishController {
 
     @PutMapping
     @ApiOperation("修改菜品")
-    public Result update(@RequestBody DishDTO dishDTO){
+    public Result update(@RequestBody DishDTO dishDTO) {
         log.info("修改菜品：{}", dishDTO);
         dishService.updateWithFlavor(dishDTO);
         cleanCache("dish_*");
@@ -96,6 +97,7 @@ public class DishController {
 
     /**
      * 菜品起售、停售
+     *
      * @param status
      * @param id
      */
@@ -110,6 +112,7 @@ public class DishController {
 
     /**
      * 清理缓存
+     *
      * @param pattern
      */
     private void cleanCache(String pattern) {
