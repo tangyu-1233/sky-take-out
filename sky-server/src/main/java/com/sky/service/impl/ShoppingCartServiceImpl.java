@@ -80,6 +80,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
 
     /**
      * 查询购物车
+     *
      * @return 购物车列表
      */
     public List<ShoppingCart> showShoppingCart() {
@@ -97,5 +98,32 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         ShoppingCart shoppingCart = new ShoppingCart();
         shoppingCart.setUserId(userId);
         shoppingCartMapper.delete(shoppingCart);
+    }
+
+    /**
+     * 减少购物车数量
+     *
+     * @param shoppingCartDTO 购物车DTO
+     */
+    public void subShoppingCart(ShoppingCartDTO shoppingCartDTO) {
+        //业务逻辑：判断当前商品在购物车中的数量是否为1（复用添加购物车的逻辑）
+        ShoppingCart shoppingCart = new ShoppingCart();
+        BeanUtils.copyProperties(shoppingCartDTO, shoppingCart);
+        Long userId = BaseContext.getCurrentId();
+        shoppingCart.setUserId(userId);
+
+        //实际上只会查询到一条数据
+        List<ShoppingCart> list = shoppingCartMapper.list(shoppingCart);
+        if (list != null && list.size() > 0) {
+            ShoppingCart cart = list.get(0);
+            if (cart.getNumber() == 1) {
+                //如果为1，删除该商品
+                shoppingCartMapper.deleteById(cart.getId());
+            } else {
+                //如果大于1，减少该商品的数量
+                cart.setNumber(cart.getNumber() - 1);
+                shoppingCartMapper.updateNumberById(cart);
+            }
+        }
     }
 }
