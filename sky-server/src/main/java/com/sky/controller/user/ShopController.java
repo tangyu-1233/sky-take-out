@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController("userShopController")
 @RequestMapping("/user/shop")
 @Slf4j
-@Api(tags = "店铺管理")
+@Api(tags = "C端-查询店铺状态")
 public class ShopController {
 
     private static final String KEY = "shop_status";

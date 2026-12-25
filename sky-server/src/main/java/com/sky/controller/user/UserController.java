@@ -23,7 +23,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/user/user")
 @Slf4j
-@Api(tags = "C端用户接口")
+@Api(tags = "C端-用户接口")
 public class UserController {
 
     @Autowired
