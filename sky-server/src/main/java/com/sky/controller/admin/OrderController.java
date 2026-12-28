@@ -78,7 +78,7 @@ public class OrderController {
     }
 
     /**
-     * 拒单
+     * 拒单（接单前取消订单）
      *
      * @return
      */
@@ -113,6 +113,11 @@ public class OrderController {
         return Result.success();
     }
 
+    /**
+     * 取消订单（接单后取消订单）
+     *
+     * @return
+     */
     @PutMapping("/cancel")
     @ApiOperation("取消订单")
     public Result cancel(@RequestBody OrdersCancelDTO ordersCancelDTO) throws Exception {
